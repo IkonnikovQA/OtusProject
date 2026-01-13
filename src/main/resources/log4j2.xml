@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="INFO">
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <JsonTemplateLayout eventTemplateUri="classpath:org/apache/logging/log4j/core/layout/JsonTemplateLayout/CompleteJsonLayout.json"/>
+        </Console>
+        <File name="File" fileName="logs/test.log" append="true">
+            <JsonTemplateLayout eventTemplateUri="classpath:org/apache/logging/log4j/core/layout/JsonTemplateLayout/CompleteJsonLayout.json"/>
+        </File>
+    </Appenders>
+    <Loggers>
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+        </Root>
+        <Logger name="com.wishlist" level="debug" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+        </Logger>
+        <Logger name="org.apache.http" level="WARN"/>
+        <Logger name="org.openqa.selenium" level="WARN"/>
+        <Logger name="org.eclipse.jetty" level="WARN"/>
+    </Loggers>
+</Configuration>

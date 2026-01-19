@@ -1,67 +1,52 @@
 package wishlist.pages;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
 import java.time.Duration;
 import java.util.List;
 import java.util.stream.Collectors;
 
 
-public class WishlistsPage {
-    private final WebDriver driver;
-    private final WebDriverWait wait;
+public class WishlistsPage extends BasePage {
     private static final Logger logger = LogManager.getLogger(WishlistsPage.class);
 
-    @FindBy(tagName = "h2")
-    private WebElement pageTitle;
-
-    @FindBy(css = "button.btn-primary")
-    private WebElement createNewListButton;
-
-    @FindBy(css = ".g-4.row .card")
-    private List<WebElement> wishlistCards;
-
-    @FindBy(css = ".g-4.row .card .card-title")
-    private List<WebElement> wishlistTitles;
-
-    @FindBy(css = ".g-4.row")
-    private WebElement wishlistsContainer;
-
-    @FindBy(css = ".g-4.row .card .btn-primary")
-    private List<WebElement> viewButtons;
-
+    private final By pageTitleLocator = By.tagName("h2");
+    private final By createNewListButtonLocator = By.cssSelector("button.btn-primary");
+    private final By wishlistCardsLocator = By.cssSelector(".g-4.row .card");
+    private final By wishlistTitlesLocator = By.cssSelector(".g-4.row .card .card-title");
+    private final By wishlistsContainerLocator = By.cssSelector(".g-4.row");
+    private final By viewButtonsLocator = By.cssSelector(".g-4.row .card .btn-primary");
 
     public WishlistsPage(WebDriver driver) {
-        this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-        PageFactory.initElements(driver, this);
+        super(driver);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
 
-        wait.until(ExpectedConditions.visibilityOf(pageTitle));
-        wait.until(ExpectedConditions.textToBePresentInElement(pageTitle, "Мои списки желаний"));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(pageTitleLocator));
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(pageTitleLocator, "Мои списки желаний"));
     }
 
     public void clickCreateNewList() {
-        wait.until(ExpectedConditions.elementToBeClickable(createNewListButton));
-        createNewListButton.click();
+        waitForElementToBeClickable(createNewListButtonLocator);
+        findElement(createNewListButtonLocator).click();
         logger.info("Нажата кнопка 'Создать новый список'");
     }
 
     public String getPageTitle() {
-        return pageTitle.getText();
+        return findElement(pageTitleLocator).getText();
     }
 
     public int getWishlistsCount() {
 
         try {
-            wait.until(ExpectedConditions.visibilityOf(wishlistsContainer));
+            waitForElementToBeVisible(wishlistsContainerLocator);
             Thread.sleep(500);
-            return wishlistCards.size();
+            return findElements(wishlistCardsLocator).size();
         } catch (Exception e) {
             logger.warn("Не удалось получить количество списков, возвращаем 0");
             return 0;
@@ -70,8 +55,8 @@ public class WishlistsPage {
 
     public List<String> getWishlistTitles() {
         try {
-            wait.until(ExpectedConditions.visibilityOfAllElements(wishlistTitles));
-            return wishlistTitles.stream()
+            waitForElementToBeVisible(wishlistTitlesLocator);
+            return findElements(wishlistTitlesLocator).stream()
                     .map(WebElement::getText)
                     .collect(Collectors.toList());
         } catch (Exception e) {
@@ -107,8 +92,9 @@ public class WishlistsPage {
         }
 
         try {
-            wait.until(ExpectedConditions.elementToBeClickable(viewButtons.get(index)));
-            viewButtons.get(index).click();
+            WebElement viewButton = findElements(viewButtonsLocator).get(index);
+            waitForElementToBeClickable(viewButtonsLocator);
+            viewButton.click();
             logger.info("Клик по кнопке 'Просмотр' для списка: {}", wishlistName);
 
             wait.until(ExpectedConditions.urlContains("/wishlists/"));

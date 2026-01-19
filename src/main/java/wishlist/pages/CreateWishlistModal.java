@@ -1,44 +1,31 @@
 package wishlist.pages;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import java.time.Duration;
 
 
-public class CreateWishlistModal {
-    private final WebDriverWait wait;
+public class CreateWishlistModal extends BasePage {
     private static final Logger logger = LogManager.getLogger(CreateWishlistModal.class);
 
-    @FindBy(css = ".modal-title.h4")
-    private WebElement modalTitle;
-
-    @FindBy(css = "input[type='text']")
-    private WebElement nameInput;
-
-    @FindBy(css = "textarea")
-    private WebElement descriptionTextarea;
-
-    @FindBy(css = "button.btn-secondary")
-    private WebElement cancelButton;
-
-    @FindBy(css = "button[type='submit']")
-    private WebElement createButton;
+    private final By modalTitleLocator = By.cssSelector(".modal-title.h4");
+    private final By nameInputLocator = By.cssSelector("input[type='text']");
+    private final By descriptionTextareaLocator = By.cssSelector("textarea");
+    private final By cancelButtonLocator = By.cssSelector("button.btn-secondary");
+    private final By createButtonLocator = By.cssSelector("button[type='submit']");
 
     public CreateWishlistModal(WebDriver driver) {
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        PageFactory.initElements(driver, this);
-
-        wait.until(ExpectedConditions.visibilityOf(modalTitle));
-        wait.until(ExpectedConditions.textToBePresentInElement(modalTitle, "Создать новый список желаний"));
+        super(driver);
+        
+        waitForElementToBeVisible(modalTitleLocator);
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(modalTitleLocator, "Создать новый список желаний"));
     }
 
     public void createWishlist(String name, String description) {
+        WebElement nameInput = findElement(nameInputLocator);
         wait.until(ExpectedConditions.visibilityOf(nameInput));
         wait.until(ExpectedConditions.elementToBeClickable(nameInput));
 
@@ -46,10 +33,12 @@ public class CreateWishlistModal {
         nameInput.sendKeys(name);
 
         if (description != null && !description.isEmpty()) {
+            WebElement descriptionTextarea = findElement(descriptionTextareaLocator);
             descriptionTextarea.clear();
             descriptionTextarea.sendKeys(description);
         }
 
+        WebElement createButton = findElement(createButtonLocator);
         wait.until(ExpectedConditions.elementToBeClickable(createButton));
         createButton.click();
         logger.info("Создан новый список желаний: {}", name);

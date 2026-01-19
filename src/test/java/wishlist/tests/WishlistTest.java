@@ -3,6 +3,7 @@ package wishlist.tests;
 import org.junit.jupiter.api.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import wishlist.pages.*;
+import wishlist.tests.assertions.WishlistAssertions;
 import wishlist.utils.TestDataManager;
 
 
@@ -55,8 +56,9 @@ public class WishlistTest extends BaseTest {
         new CreateWishlistModal(driver).createWishlist(newWishlistName, newWishlistDescription);
 
         wait.until(ExpectedConditions.urlToBe(baseUrl + "/wishlists"));
-        boolean isListAppeared = wishlistsPage.waitForWishlistToAppear(newWishlistName, 10);
 
+        // Проверка в тестовом методе вместо внутри Page-объекта
+        boolean isListAppeared = wishlistsPage.waitForWishlistToAppear(newWishlistName, 10);
         Assertions.assertTrue(isListAppeared, "Список не появился после создания");
 
         int finalCount = wishlistsPage.getWishlistsCount();
@@ -64,6 +66,7 @@ public class WishlistTest extends BaseTest {
 
         logger.info("Тест создания списка успешно завершен");
     }
+
 
 
 
@@ -76,10 +79,10 @@ public class WishlistTest extends BaseTest {
         CreateWishlistModal createModal = new CreateWishlistModal(driver);
         createModal.createWishlist(newWishlistName, "Описание списка");
 
-        Assertions.assertTrue(
-                wishlistsPage.waitForWishlistToAppear(newWishlistName, 15),
-                "Список не появился на странице"
-        );
+        // Проверка в тестовом методе
+        boolean isCreated = wishlistsPage.waitForWishlistToAppear(newWishlistName, 15);
+        Assertions.assertTrue(isCreated, "Список не появился на странице");
+        
         logger.info("Список '{}' успешно создан", newWishlistName);
 
         wishlistsPage.openWishlist(newWishlistName);

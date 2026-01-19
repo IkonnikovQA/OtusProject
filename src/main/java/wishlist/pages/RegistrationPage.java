@@ -1,57 +1,44 @@
 package wishlist.pages;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
 import java.time.Duration;
 
 
-public class RegistrationPage {
-    private final WebDriver driver;
-    private final WebDriverWait wait;
+public class RegistrationPage extends BasePage {
     private static final Logger logger = LogManager.getLogger(RegistrationPage.class);
 
-    @FindBy(css = "input[type='text']")
-    private WebElement usernameInput;
-
-    @FindBy(css = "input[type='email']")
-    private WebElement emailInput;
-
-    @FindBy(css = "input[type='password']")
-    private WebElement passwordInput;
-
-    @FindBy(css = "button[type='submit']")
-    private WebElement submitButton;
-
-    @FindBy(xpath = "//h2[contains(text(), 'Регистрация')]")
-    private WebElement pageTitle;
-
-    @FindBy(css = "div.alert-danger")
-    private WebElement errorAlert;
+    private final By usernameInputLocator = By.cssSelector("input[type='text']");
+    private final By emailInputLocator = By.cssSelector("input[type='email']");
+    private final By passwordInputLocator = By.cssSelector("input[type='password']");
+    private final By submitButtonLocator = By.cssSelector("button[type='submit']");
+    private final By pageTitleLocator = By.xpath("//h2[contains(text(), 'Регистрация')]");
+    private final By errorAlertLocator = By.cssSelector("div.alert-danger");
 
     public RegistrationPage(WebDriver driver) {
-        this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-        PageFactory.initElements(driver, this);
+        super(driver);
 
         wait.until(ExpectedConditions.urlContains("register"));
-        wait.until(ExpectedConditions.visibilityOf(usernameInput));
-        wait.until(ExpectedConditions.visibilityOf(emailInput));
-        wait.until(ExpectedConditions.visibilityOf(passwordInput));
+        waitForElementToBeVisible(usernameInputLocator);
+        waitForElementToBeVisible(emailInputLocator);
+        waitForElementToBeVisible(passwordInputLocator);
 
         logger.info("Страница регистрации загружена");
     }
 
-    /**
-     * Регистрирует пользователя и возвращает результат операции
-     * @return true если регистрация успешна, false если пользователь уже существует
-     */
+
     public boolean registerUser(String username, String email, String password) {
+        WebElement usernameInput = findElement(usernameInputLocator);
+        WebElement emailInput = findElement(emailInputLocator);
+        WebElement passwordInput = findElement(passwordInputLocator);
+        WebElement submitButton = findElement(submitButtonLocator);
+        
         wait.until(ExpectedConditions.visibilityOf(usernameInput));
         wait.until(ExpectedConditions.visibilityOf(emailInput));
         wait.until(ExpectedConditions.visibilityOf(passwordInput));
@@ -106,31 +93,25 @@ public class RegistrationPage {
         }
     }
 
-    /**
-     * Проверяет, отображается ли сообщение об ошибке
-     */
+
     public boolean isErrorAlertVisible() {
         try {
-            return errorAlert.isDisplayed();
+            return findElement(errorAlertLocator).isDisplayed();
         } catch (Exception e) {
             return false;
         }
     }
 
-    /**
-     * Получает текст сообщения об ошибке
-     */
+
     public String getErrorText() {
         try {
-            return errorAlert.getText();
+            return findElement(errorAlertLocator).getText();
         } catch (Exception e) {
             return "Не удалось получить текст ошибки";
         }
     }
 
-    /**
-     * Проверяет, успешно ли завершена регистрация (редирект на login)
-     */
+
     public boolean isRegistrationSuccessful() {
         return driver.getCurrentUrl().contains("login");
     }
